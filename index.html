@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<title>Дурак — концепт</title>
+<style>
+:root{
+  --bg:#0e1715;--panel:#17231f;--panel2:#1d2c26;--felt:#183c30;--felt2:#214b3b;
+  --line:rgba(255,255,255,.09);--text:#f2f4ef;--muted:#a8b5ac;--accent:#d9e8d8;
+  --gold:#d8c49a;--red:#d45b58;--shadow:0 18px 50px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#24372f 0,#111b18 55%,#0b1210 100%);color:var(--text);font:15px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.02em}
+.mark{width:36px;height:36px;border-radius:12px;background:#dce8d9;color:#18392d;display:grid;place-items:center;font-size:19px;font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.top-actions{display:flex;gap:9px;align-items:center}
+.pill,.icon-btn{border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);border-radius:999px;padding:9px 13px}
+.icon-btn{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px}
+.game{min-height:660px;border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:20px;position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 30%),radial-gradient(ellipse at center,#285540 0,#1d4636 48%,#143529 100%);box-shadow:var(--shadow)}
+.game:before{content:"";position:absolute;inset:12px;border:1px solid rgba(230,239,226,.11);border-radius:20px;pointer-events:none}
+.game-head{position:relative;display:flex;justify-content:space-between;align-items:center;z-index:1}
+.round-label{color:#d2dfd3;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.trump{display:flex;align-items:center;gap:9px;color:#e5eee5;font-size:12px}
+.trump-card{width:27px;height:39px;border-radius:5px;background:#f7f5ee;color:#d34f4d;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px #0005;transform:rotate(12deg)}
+.seat{position:absolute;display:flex;align-items:center;gap:9px;z-index:2}
+.seat.top{top:72px;left:50%;transform:translateX(-50%)}
+.seat.left{top:43%;left:28px}
+.seat.right{top:43%;right:28px;flex-direction:row-reverse;text-align:right}
+.avatar{width:39px;height:39px;border-radius:50%;background:#d9e3d6;color:#23372c;display:grid;place-items:center;font-weight:800;border:2px solid rgba(255,255,255,.55)}
+.seat-info strong{display:block;font-size:13px;font-weight:650}
+.seat-info span{font-size:11px;color:#c1d0c4}
+.back-cards{display:flex;margin-top:5px}
+.back-cards i{display:block;width:17px;height:24px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9e5d7 0 2px,#7b9b84 2px 4px);border:1px solid #e8eee6;margin-left:-7px}
+.table-center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(440px,65%);min-height:190px;display:grid;place-items:center}
+.battle{display:grid;grid-template-columns:repeat(3,76px);gap:12px;align-items:center;justify-content:center;min-height:120px}
+.empty-state{color:rgba(237,245,236,.58);font-size:13px;text-align:center;max-width:230px}
+.card{width:76px;height:112px;background:#f7f6f0;color:#202720;border-radius:9px;box-shadow:0 8px 18px #07140f66;border:1px solid #fff;position:relative;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;user-select:none}
+.card.red{color:#c84e4b}
+.card .corner{position:absolute;top:7px;left:8px;font-size:17px;line-height:1.05;font-weight:bold}
+.card .corner.bottom{top:auto;left:auto;bottom:7px;right:8px;transform:rotate(180deg)}
+.card .suit{font-size:35px}
+.card.small{width:61px;height:90px}
+.card.small .corner{font-size:14px}
+.card.small .suit{font-size:28px}
+.table-hint{position:absolute;bottom:142px;left:50%;transform:translateX(-50%);color:#d6e2d7;font-size:12px;white-space:nowrap}
+.player-area{position:absolute;bottom:18px;left:20px;right:20px;z-index:3}
+.player-meta{display:flex;align-items:center;justify-content:space-between;margin:0 3px 9px;color:#e5eee5;font-size:12px}
+.hand{display:flex;justify-content:center;align-items:flex-end;min-height:132px;padding:0 6px}
+.hand .card{margin-left:-17px;transition:transform .16s ease,margin .16s ease;cursor:pointer}
+.hand .card:first-child{margin-left:0}
+.hand .card:hover{transform:translateY(-13px);z-index:5}
+.hand .card.selected{transform:translateY(-20px);outline:3px solid #dce8d9;z-index:6}
+.controls{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.btn{border:1px solid rgba(255,255,255,.16);background:rgba(8,20,15,.34);color:#edf3ec;border-radius:12px;padding:10px 18px;font-weight:650;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.primary{background:#e1eadf;color:#193529;border-color:#e1eadf}
+.btn.primary:hover{background:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.box{background:linear-gradient(145deg,#1b2924,#14201c);border:1px solid var(--line);border-radius:20px;padding:17px}
+.box h3{margin:0 0 13px;font-size:13px;letter-spacing:.04em}
+.status{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:9px 0}
+.status strong{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#83c99a;margin-right:6px}
+.players{display:flex;flex-direction:column;gap:12px}
+.player-row{display:flex;align-items:center;gap:9px}
+.player-row .avatar{width:31px;height:31px;font-size:11px}
+.player-row strong{font-size:12px;display:block}
+.player-row small{color:var(--muted);font-size:11px}
+.tag{margin-left:auto;color:#b9d4bd;font-size:10px;background:#2c493a;padding:4px 7px;border-radius:20px}
+.log{font-size:11px;color:var(--muted);line-height:1.8}
+.log b{color:#e4ece3;font-weight:550}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#f0f3ed;color:#1b3025;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;transition:.22s;pointer-events:none;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer-note{text-align:center;color:#718279;font-size:11px;margin:14px 0 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.game{min-height:650px}.game{padding:16px}.seat.left{left:16px}.seat.right{right:16px}.table-center{width:62%}}
+@media(max-width:560px){.app{padding:12px}.topbar{margin-bottom:12px}.brand{font-size:14px}.top-actions .pill{display:none}.layout{gap:10px}.game{min-height:650px;border-radius:20px;padding:14px}.game:before{inset:7px}.seat.top{top:65px}.seat.left{top:32%;left:12px}.seat.right{top:32%;right:12px}.seat-info strong{font-size:11px}.seat-info span{font-size:10px}.avatar{width:32px;height:32px;font-size:11px}.table-center{top:47%;width:70%}.battle{grid-template-columns:repeat(3,62px);gap:7px}.card.small{width:58px;height:85px}.table-hint{bottom:137px;font-size:10px}.player-area{left:8px;right:8px;bottom:12px}.hand{min-height:118px;overflow:visible}.hand .card{width:53px;height:82px;margin-left:-25px;border-radius:7px}.hand .card .corner{font-size:12px;top:5px;left:6px}.hand .card .corner.bottom{top:auto;left:auto;bottom:5px;right:6px}.hand .card .suit{font-size:25px}.controls{gap:6px}.btn{padding:9px 12px;font-size:12px}.sidebar{grid-template-columns:1fr 1fr}.box{padding:13px}.box h3{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="mark">Д</div><div>ДУРАК<small>карточная игра · концепт</small></div></div>
+    <div class="top-actions"><span class="pill">● Онлайн · демо-стол</span><button class="icon-btn" title="Настройки" onclick="toast('Настройки появятся в следующей версии')">⚙</button><button class="icon-btn" title="Профиль" onclick="toast('Профиль игрока — в разработке')">☺</button></div>
+  </header>
+  <main class="layout">
+    <section class="game">
+      <div class="game-head"><span class="round-label">Партия · подкидной</span><span class="trump">Козырь <span class="trump-card">♥</span> <b>Черви</b></span></div>
+      <div class="seat top"><div class="avatar">М</div><div class="seat-info"><strong>Михаил</strong><span>4 карты</span><div class="back-cards"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="seat left"><div class="avatar">А</div><div class="seat-info"><strong>Анна</strong><span>5 карт</span><div class="back-cards"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="seat right"><div class="avatar">И</div><div class="seat-info"><strong>Илья</strong><span>6 карт</span><div class="back-cards"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="table-center"><div class="battle" id="battle"><div class="empty-state">Выберите карту на руке,<br>чтобы сделать ход</div></div></div>
+      <div class="table-hint" id="hint">Ваш ход · выберите карту</div>
+      <div class="player-area">
+        <div class="player-meta"><span><b>Вы</b> · 6 карт</span><span id="selection">Ничего не выбрано</span></div>
+        <div class="hand" id="hand"></div>
+        <div class="controls"><button class="btn" onclick="takeCards()">Бито / Взять</button><button class="btn primary" onclick="playCard()">Положить карту</button></div>
+      </div>
+    </section>
+    <aside class="sidebar">
+      <section class="box"><h3>СТОЛ</h3><div class="status"><span>Режим</span><strong>Подкидной</strong></div><div class="status"><span>Игроков</span><strong>4 / 4</strong></div><div class="status"><span>Колода</span><strong id="deckCount">24 карты</strong></div><div class="status"><span>Статус</span><strong><span class="dot"></span>Игра идёт</strong></div></section>
+      <section class="box"><h3>ИГРОКИ</h3><div class="players"><div class="player-row"><div class="avatar">А</div><div><strong>Анна</strong><small>Защищается</small></div><span class="tag">5 карт</span></div><div class="player-row"><div class="avatar">М</div><div><strong>Михаил</strong><small>Ожидает</small></div><span class="tag">4 карты</span></div><div class="player-row"><div class="avatar">И</div><div><strong>Илья</strong><small>Ожидает</small></div><span class="tag">6 карт</span></div><div class="player-row"><div class="avatar">В</div><div><strong>Вы</strong><small>Ваш ход</small></div><span class="tag">6 карт</span></div></div></section>
+      <section class="box"><h3>ПОСЛЕДНИЕ СОБЫТИЯ</h3><div class="log" id="log"><b>Анна</b> подкинула 9♣<br><b>Михаил</b> отбился<br><b>Илья</b> пропустил ход</div></section>
+    </aside>
+  </main>
+  <p class="footer-note">Интерфейсный прототип · онлайн-соперники и правила пока демонстрационные</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let hand=[['6','♥'],['8','♠'],['10','♦'],['J','♣'],['Q','♠'],['A','♥']];
+let selected=-1, played=[];
+function cardHTML(c,small=false){
+ const red='♥♦'.includes(c[1]);
+ return `<div class="card ${red?'red':''} ${small?'small':''}"><span class="corner">${c[0]}<br>${c[1]}</span><span class="suit">${c[1]}</span><span class="corner bottom">${c[0]}<br>${c[1]}</span></div>`;
+}
+function render(){
+ document.getElementById('hand').innerHTML=hand.map((c,i)=>cardHTML(c).replace('class="card','class="card'+(selected===i?' selected':'')+'" data-index="'+i+'"')).join('');
+ document.querySelectorAll('#hand .card').forEach(el=>el.addEventListener('click',()=>{selected=Number(el.dataset.index);render();document.getElementById('selection').textContent='Выбрана '+hand[selected].join('');}));
+ document.getElementById('battle').innerHTML=played.length?played.map(c=>cardHTML(c,true)).join(''):'<div class="empty-state">Выберите карту на руке,<br>чтобы сделать ход</div>';
+ document.getElementById('deckCount').textContent=Math.max(0,24-Math.max(0,6-hand.length))+' карт';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+function playCard(){
+ if(selected<0){toast('Сначала выберите карту');return}
+ const c=hand.splice(selected,1)[0];played.push(c);selected=-1;render();
+ document.getElementById('hint').textContent='Карта выложена · демонстрационный ход';
+ document.getElementById('selection').textContent='Карта сыграна';
+ document.getElementById('log').innerHTML='<b>Вы</b> положили '+c[0]+c[1]+'<br>'+document.getElementById('log').innerHTML;
+ toast('Ход отображён в демо-интерфейсе');
+}
+function takeCards(){if(!played.length){toast('На столе пока нет карт');return}hand.push(...played);played=[];selected=-1;render();document.getElementById('hint').textContent='Вы взяли карты';document.getElementById('selection').textContent='Карты взяты';toast('Карты возвращены на руку (демо)')}
+render();
+</script>
+</body>
+</html>
