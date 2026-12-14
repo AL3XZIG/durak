@@ -87,7 +87,7 @@ function render(){
  $('hand').querySelectorAll('.playing-card').forEach(el=>{
   el.addEventListener('click',()=>{if(!currentUserCanAct())return;selected=el.dataset.id;render();$('selectedLabel').textContent='Выбрана '+selected;playSound('flip');});
   el.addEventListener('pointerdown',e=>{if(!currentUserCanAct())return;el.dataset.startX=e.clientX;el.dataset.startY=e.clientY;el.setPointerCapture?.(e.pointerId);});
-  el.addEventListener('pointerup',e=>{if(!currentUserCanAct())return;const dx=e.clientX-Number(el.dataset.startX||e.clientX),dy=e.clientY-Number(el.dataset.startY||e.clientY);if(Math.hypot(dx,dy)>24){selected=el.dataset.id;playUserCard(true);}});
+  el.addEventListener('pointerup',e=>{if(!currentUserCanAct())return;const dx=e.clientX-Number(el.dataset.startX||e.clientX),dy=e.clientY-Number(el.dataset.startY||e.clientY);if(Math.hypot(dx,dy)>24){const zone=$('played').getBoundingClientRect();selected=el.dataset.id;if(e.clientX>=zone.left&&e.clientX<=zone.right&&e.clientY>=zone.top&&e.clientY<=zone.bottom){playUserCard(true);}else{render();}}});
  });
  const played=$('played');
  if(game.table.length){played.innerHTML=game.table.map((p,i)=>'<div style="position:relative;display:flex;align-items:center;gap:4px;padding:3px">'+cardHTML(p.attack)+(p.defense?cardHTML(p.defense):'<div class="playing-card" style="opacity:.16;border:1px dashed #fff;background:transparent"></div>')+'</div>').join('');}
@@ -98,7 +98,7 @@ function render(){
  $('playerCount').textContent='2';
  $('trumpLabel').innerHTML='КОЗЫРЬ <b style="color:'+(isRed(game.trump)?'#ffaaa3':'#f1f3ed')+'">'+game.trump+' '+suitName[game.trump]+'</b>';
  $('modeLabel').textContent='ПОДКИДНОЙ';
- $('opponents').textContent=''; 
+ 
  const opponent=$('players');if(opponent)opponent.value='2';
  $('selectedLabel').textContent=selected?'Выбрана '+selected:'Выберите карту';
  $('attack').disabled=!currentUserCanAct()||!selected;
@@ -128,7 +128,7 @@ function playUserCard(fromDrag){
 function botAttack(){
  if(game.over||game.turn!==1)return;
  const hand=game.hands[1];const options=hand.filter(c=>legalAttack(c)).sort((a,b)=>VALUE[a.rank]-VALUE[b.rank]);
- if(!options.length){game.turn=0;game.phase='attack';$('message').textContent='Ваш ход — атакуйте';render();return;}
+ if(!options.length){if(game.table.length&&game.table.every(p=>p.defense)){finishBeat();return;}game.turn=0;game.phase='attack';$('message').textContent='Ваш ход — атакуйте';render();return;}
  const c=options[0];hand.splice(hand.indexOf(c),1);game.table.push({attack:c,defense:null});game.phase='defend';game.turn=0;log('бот атаковал картой '+cardText(c));playSound('deal');render();
 }
 function botDefend(){
@@ -146,9 +146,9 @@ function botAfterDefense(){
  if(c&&game.table.length<Math.min(6,game.hands[0].length)){game.hands[1].splice(game.hands[1].indexOf(c),1);game.table.push({attack:c,defense:null});game.turn=0;game.phase='defend';log('бот подкинул '+cardText(c));playSound('deal');render();return;}
  finishBeat();
 }
-function botTake(){game.hands[1].push(...game.table.flatMap(p=>[p.attack,p.defense].filter(Boolean)));game.table=[];log('бот взял карты');endRound(0);}
-function finishBeat(){if(game.table.some(p=>!p.defense)){toast('Сначала нужно отбить все карты');return;}game.table=[];log('отбой');endRound(1);}
-function userTake(){if(!currentUserCanAct()||game.phase!=='defend')return;game.hands[0].push(...game.table.flatMap(p=>[p.attack,p.defense].filter(Boolean)));game.table=[];playSound('shuffle');log('вы взяли карты');endRound(1);}
+function botTake(){game.hands[1].push(...game.table.flatMap(p=>[p.attack,p.defense].filter(Boolean)));game.table=[];log('бот взял карты');endRound(game.attacker);}
+function finishBeat(){if(game.table.some(p=>!p.defense)){toast('Сначала нужно отбить все карты');return;}game.table=[];log('отбой');endRound(game.defender);}
+function userTake(){if(!currentUserCanAct()||game.phase!=='defend')return;game.hands[0].push(...game.table.flatMap(p=>[p.attack,p.defense].filter(Boolean)));game.table=[];playSound('shuffle');log('вы взяли карты');endRound(game.attacker);}
 function endRound(nextAttacker){
  const first=nextAttacker,second=1-nextAttacker;
  for(const p of [first,second])while(game.hands[p].length<6&&game.deck.length)game.hands[p].push(game.deck.shift());
