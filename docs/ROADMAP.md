@@ -1,62 +1,60 @@
 # Development roadmap
 
-## Phase 0 — Product foundation
+Единый источник объёма работ и критериев приёмки: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Этот файл — краткий чек-лист этапов; детали и открытые решения не дублируются.
 
-- [x] Create repository.
-- [x] Add first responsive HTML interface prototype.
-- [x] Document project goals and initial architecture.
-- [ ] Review the prototype on common mobile and desktop viewport sizes.
-- [ ] Establish a visual design system: spacing, typography, colors, card dimensions, and motion.
-- [ ] Split the single-file prototype into HTML, CSS, JavaScript, and asset directories.
+## M0 — Stabilize current playable Web build
+- [ ] Проверить текущую браузерную партию на desktop и mobile.
+- [ ] Добавить регрессионные тесты базовой раздачи, козыря, атаки, защиты, взятия, отбоя и конца игры.
+- [ ] Исправить обнаруженные дефекты.
+- [ ] Зафиксировать команды локального запуска и тестирования.
 
-## Phase 1 — Local playable game
+## M1 — Shared game core and rules configurator
+- [ ] Выделить модели карт, игроков, колоды и состояния партии.
+- [ ] Реализовать генерацию допустимых действий и детерминированные переходы состояния.
+- [ ] Ввести валидируемую конфигурацию правил и пресеты.
+- [ ] Реализовать подкидной и переводной варианты.
+- [ ] Добавить экран настройки правил перед матчем.
+- [ ] Покрыть правила unit/property/scenario тестами.
 
-- [ ] Implement a standard 36-card deck and deterministic shuffle abstraction.
-- [ ] Deal six cards to each player.
-- [ ] Implement trump selection and deck draw order.
-- [ ] Implement legal attack and defense moves.
-- [ ] Implement podkidnoy rules.
-- [ ] Implement perevodnoy rules.
-- [ ] Implement beating, taking, end-of-round, and winner/loser conditions.
-- [ ] Add automated unit tests for the rules engine.
-- [ ] Add simple local bots for testing.
+## M2 — Card interaction and animation
+- [ ] Реализовать drag-and-drop для мыши и сенсорного ввода.
+- [ ] Реализовать выбор и снятие выбора нескольких карт.
+- [ ] Добавить корректное подкидывание выбранной группы.
+- [ ] Анимировать раздачу, добор, выбор, ход, отбивание, взятие, перевод и отбой.
+- [ ] Добавить keyboard fallback и reduced-motion.
+- [ ] Протестировать touch, pointer cancellation и адаптивные раскладки.
 
-## Phase 2 — Web application
+## M3 — Team mode 2×2
+- [ ] Зафиксировать спецификацию командных правил.
+- [ ] Реализовать четыре места, команды, очередность и правила атаки/защиты.
+- [ ] Реализовать командное завершение партии.
+- [ ] Добавить сценарные тесты и интерфейс партнёров/соперников.
 
-- [ ] Add menu, game setup, settings, profile, and match history screens.
-- [ ] Add responsive layouts and accessibility improvements.
-- [ ] Add polished card movement, selection, and turn animations.
-- [ ] Add localization structure.
-- [ ] Add error states and reconnect-friendly UI states.
+## M4 — Cheaters mode (Шулеры)
+- [ ] Зафиксировать правила спорного хода, обвинения и последствий.
+- [ ] Реализовать challenge action и единое разрешение спора в игровом ядре.
+- [ ] Добавить таймер окна обвинения и обработку timeout.
+- [ ] Покрыть верное/ложное обвинение и rollback тестами.
 
-## Phase 3 — Online multiplayer
+## M5 — Bot difficulty
+- [ ] Ввести единый интерфейс стратегии бота.
+- [ ] Реализовать Easy, Normal и Hard.
+- [ ] Ограничить информацию бота тем, что доступно игроку.
+- [ ] Добавить воспроизводимые тесты и бюджет времени ответа.
 
-- [ ] Design server-authoritative game state and action protocol.
-- [ ] Implement player identity and authentication.
-- [ ] Implement private rooms and invite codes.
-- [ ] Implement matchmaking and room lifecycle.
-- [ ] Implement WebSocket synchronization.
-- [ ] Handle disconnects, reconnects, timeouts, and abandoned games.
-- [ ] Add anti-cheat validation and server-side move verification.
-- [ ] Add integration and load tests.
+## M6 — Free cosmetic content
+- [ ] Ввести реестр тем карт и игровых столов.
+- [ ] Добавить несколько бесплатных вариантов оформления.
+- [ ] Сохранить Modern Classic как стиль по умолчанию.
+- [ ] Проверить читаемость, доступность и лицензии assets.
 
-## Phase 4 — Accounts and progression
+## M7 — Online and Android integration
+- [ ] Подключить авторитетный сервер и WebSocket протокол.
+- [ ] Поддержать новые режимы в комнатах и синхронизации.
+- [ ] Реализовать reconnect/recovery и обработку отключений.
+- [ ] Создать Android-клиент на Kotlin + Jetpack Compose.
+- [ ] Провести cross-client и server conformance тесты.
 
-- [ ] Player profiles and statistics.
-- [ ] Friends and invitations.
-- [ ] Match history.
-- [ ] Rating and seasonal leaderboard.
-- [ ] Cosmetic card backs and table themes.
-- [ ] Reporting and moderation tools.
+## Release gate
 
-## Phase 5 — Android
-
-- [ ] Build native Android client with Kotlin and Jetpack Compose.
-- [ ] Reuse the documented game protocol and backend.
-- [ ] Add lifecycle-safe reconnect behavior.
-- [ ] Test on a range of Android screen sizes and performance tiers.
-- [ ] Prepare signed release builds and store assets.
-
-## Release criteria
-
-A milestone is complete only when its core flows are tested, documented, and usable on a real device. Online features must be validated against a running server; mock opponents must never be presented as real players.
+Этап считается завершённым только после реализации основного пользовательского сценария, автоматических тестов, проверки на реальных размерах экрана и актуализации документации. Онлайн-функции дополнительно требуют проверки серверной валидации, приватности закрытых карт и восстановления соединения.
